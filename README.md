@@ -1,16 +1,35 @@
-# Payment Gateway Integration — Stripe & Wompi
+# Payment Gateway
 
-Multi-gateway payment abstraction supporting Stripe (global) and Wompi (Colombia).
+Rails-based payment abstraction layer supporting Stripe and Wompi. Routes charges by currency, verifies webhook signatures, and handles idempotency for safe retries.
 
-## Architecture
-Gateway-agnostic `Payments::Charge` service — swaps provider based on currency/region without changing calling code.
+## Features
+- Stripe and Wompi adapters with a shared interface
+- Currency-based provider routing (USD/EUR -> Stripe, COP -> Wompi)
+- Webhook signature verification for both providers
+- Idempotency key support — safe to retry any charge
+- RSpec request specs with VCR cassettes
 
-## Supported Gateways
-- **Stripe**: USD, EUR, global
-- **Wompi**: COP, Colombia
+## Running Locally
 
-## Setup
 ```bash
 bundle install
-STRIPE_SECRET_KEY=sk_test_xxx WOMPI_PUBLIC_KEY=pub_xxx WOMPI_PRIVATE_KEY=priv_xxx rails s
+cp .env.example .env
+bin/rails db:create db:migrate
+bin/rails server
 ```
+
+## Running Tests
+
+```bash
+bundle exec rspec
+```
+
+## Environment Variables
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `STRIPE_SECRET_KEY` | Stripe secret API key |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
+| `WOMPI_PRIVATE_KEY` | Wompi private key |
+| `WOMPI_WEBHOOK_SECRET` | Wompi webhook events secret |
